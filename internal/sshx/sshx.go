@@ -31,6 +31,9 @@ var (
 
 // HostKeyChangedError is a host whose key is not the one known_hosts has.
 type HostKeyChangedError struct {
+	// Host is the normalized known_hosts name whose key changed, as
+	// ForgetHostKey takes it: the host itself, or a jump host on the way.
+	Host        string
 	Fingerprint string
 	File        string
 }
@@ -90,7 +93,7 @@ var knownHostsMu sync.Mutex
 func hostKeyCallback(opts Options) (ssh.HostKeyCallback, error) {
 	path := opts.KnownHosts
 	if path == "" {
-		path = filepath.Join(config.Dir(), "known_hosts")
+		path = defaultKnownHostsPath()
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
@@ -111,7 +114,7 @@ func hostKeyCallback(opts Options) (ssh.HostKeyCallback, error) {
 			return err
 		}
 		if len(keyErr.Want) > 0 {
-			return &HostKeyChangedError{Fingerprint: ssh.FingerprintSHA256(key), File: path}
+			return &HostKeyChangedError{Host: knownhosts.Normalize(hostname), Fingerprint: ssh.FingerprintSHA256(key), File: path}
 		}
 		if opts.AskHostKey == nil {
 			return ErrHostKeyRejected

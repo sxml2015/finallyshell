@@ -9,6 +9,7 @@ import (
 
 	"finallyshell/internal/config"
 	"finallyshell/internal/icons"
+	"finallyshell/internal/sshx"
 	"finallyshell/internal/widgets"
 	"finallyshell/locales"
 
@@ -753,6 +754,9 @@ func (a *App) managerItemMenu(c *ui.Context, m *managerState, menu *ui.Menu, it 
 	if menu.Item(locales.CopyHost()).Chosen() {
 		c.WriteClipboard(h.Addr)
 	}
+	if menu.Item(locales.ForgetHostKey()).Chosen() {
+		do(func() { a.forgetHostKey(m, h) })
+	}
 	menu.Separator()
 	if menu.Item(locales.Delete()).Shortcut(0, ui.KeyDelete).Chosen() {
 		do(func() { a.deleteItem(m, it) })
@@ -794,6 +798,24 @@ func (a *App) saveFromTree(m *managerState) {
 	m.saveErr = nil
 	if err := a.saveHosts(a.hosts); err != nil {
 		m.saveErr = func() string { return locales.ErrSaveFailed(err.Error()) }
+	}
+	a.redraw()
+}
+
+// forgetHostKey removes h's recorded host key, saying so under the tree
+// of m: the next connection meets the key as one not seen before, and
+// asks whether to trust it.
+func (a *App) forgetHostKey(m *managerState, h *config.Host) {
+	addr := h.Addr
+	removed, err := sshx.ForgetHostKey("", sshx.KnownHostsName(h.Addr, h.PortOr22()))
+	m.saveErr, m.notice = nil, nil
+	switch {
+	case err != nil:
+		m.saveErr = func() string { return locales.ErrSaveFailed(err.Error()) }
+	case removed > 0:
+		m.notice = func() string { return locales.HostKeyForgotten(addr) }
+	default:
+		m.notice = func() string { return locales.NoHostKeyRecorded(addr) }
 	}
 	a.redraw()
 }

@@ -602,6 +602,16 @@ func (msgs Messages) Reconnect() string {
 	return Catalog.Format(msgs.locale, "reconnect", nil)
 }
 
+// ForgetOldKeyAndReconnect says "Forget old key and reconnect"
+// in the language the app shows.
+func ForgetOldKeyAndReconnect() string { return In(i18n.Locale()).ForgetOldKeyAndReconnect() }
+
+// ForgetOldKeyAndReconnect says "Forget old key and reconnect"
+// in the language of msgs.
+func (msgs Messages) ForgetOldKeyAndReconnect() string {
+	return Catalog.Format(msgs.locale, "forgetOldKeyAndReconnect", nil)
+}
+
 // DuplicateSession says "Duplicate session"
 // in the language the app shows.
 func DuplicateSession() string { return In(i18n.Locale()).DuplicateSession() }
@@ -3342,16 +3352,36 @@ func (msgs Messages) TrustAndConnect() string {
 	return Catalog.Format(msgs.locale, "trustAndConnect", nil)
 }
 
-// ErrHostKeyChanged says "The host key does not match the saved one ({fingerprint}). Someone may be intercepting the connection. If the server …"
+// ErrHostKeyChanged says "The host key does not match the recorded one ({fingerprint}); this could be a man-in-the-middle attack. If the server…"
 // in the language the app shows.
-func ErrHostKeyChanged(fingerprint string, file string) string {
-	return In(i18n.Locale()).ErrHostKeyChanged(fingerprint, file)
+func ErrHostKeyChanged(fingerprint string) string {
+	return In(i18n.Locale()).ErrHostKeyChanged(fingerprint)
 }
 
-// ErrHostKeyChanged says "The host key does not match the saved one ({fingerprint}). Someone may be intercepting the connection. If the server …"
+// ErrHostKeyChanged says "The host key does not match the recorded one ({fingerprint}); this could be a man-in-the-middle attack. If the server…"
 // in the language of msgs.
-func (msgs Messages) ErrHostKeyChanged(fingerprint string, file string) string {
-	return Catalog.Format(msgs.locale, "errHostKeyChanged", map[string]any{"fingerprint": fingerprint, "file": file})
+func (msgs Messages) ErrHostKeyChanged(fingerprint string) string {
+	return Catalog.Format(msgs.locale, "errHostKeyChanged", map[string]any{"fingerprint": fingerprint})
+}
+
+// HostKeyForgotten says "Forgot the host key of {host}."
+// in the language the app shows.
+func HostKeyForgotten(host string) string { return In(i18n.Locale()).HostKeyForgotten(host) }
+
+// HostKeyForgotten says "Forgot the host key of {host}."
+// in the language of msgs.
+func (msgs Messages) HostKeyForgotten(host string) string {
+	return Catalog.Format(msgs.locale, "hostKeyForgotten", map[string]any{"host": host})
+}
+
+// NoHostKeyRecorded says "No host key recorded for {host}."
+// in the language the app shows.
+func NoHostKeyRecorded(host string) string { return In(i18n.Locale()).NoHostKeyRecorded(host) }
+
+// NoHostKeyRecorded says "No host key recorded for {host}."
+// in the language of msgs.
+func (msgs Messages) NoHostKeyRecorded(host string) string {
+	return Catalog.Format(msgs.locale, "noHostKeyRecorded", map[string]any{"host": host})
 }
 
 // ErrHostKeyRejected says "The host key was rejected"
@@ -5848,6 +5878,16 @@ func CopyHost() string { return In(i18n.Locale()).CopyHost() }
 // in the language of msgs.
 func (msgs Messages) CopyHost() string {
 	return Catalog.Format(msgs.locale, "copyHost", nil)
+}
+
+// ForgetHostKey says "Forget host key"
+// in the language the app shows.
+func ForgetHostKey() string { return In(i18n.Locale()).ForgetHostKey() }
+
+// ForgetHostKey says "Forget host key"
+// in the language of msgs.
+func (msgs Messages) ForgetHostKey() string {
+	return Catalog.Format(msgs.locale, "forgetHostKey", nil)
 }
 
 // Restore says "Restore"

@@ -1,6 +1,9 @@
 package app
 
 import (
+	"errors"
+
+	"finallyshell/internal/sshx"
 	"finallyshell/locales"
 
 	"github.com/egoist/mygo/ui"
@@ -67,6 +70,12 @@ func (a *App) statusBanner(c *ui.Context, s *Session) {
 		ui.Text(c, msg).TextColor(ui.Hex("#fef2f2")).Grow(1).MinWidth(0)
 		if s.status != statusConnecting && isAgentError(s.err) && ui.Button(c, locales.AgentSettings()).Clicked() {
 			a.openAgentSettings()
+		}
+		var changed *sshx.HostKeyChangedError
+		if s.status != statusConnecting && errors.As(s.err, &changed) && ui.Button(c, locales.ForgetOldKeyAndReconnect()).Clicked() {
+			// The reconnect's own banner or trust dialog says how it went.
+			sshx.ForgetHostKey(changed.File, changed.Host)
+			a.reconnect(s)
 		}
 		if s.status != statusConnecting && ui.Button(c, locales.Reconnect()).Clicked() {
 			a.reconnect(s)
